@@ -42,7 +42,10 @@ LINE = (
 assert 1 <= len(LINE) <= 199, f"line is {len(LINE)} chars, must be 1-199"
 assert LINE.strip(), "line must not be only whitespace"
 assert "\n" not in LINE and "\r" not in LINE, "must be a single line"
-assert LINE.encode("utf-8"), "line must be valid UTF-8"
+assert LINE.encode("utf-8").decode("utf-8") == LINE, "line must round-trip as UTF-8"
+assert not any(ord(c) < 0x20 or ord(c) == 0x7F for c in LINE), (
+    "line must contain no control characters"
+)
 # The notice itself is rewritten, not restated: the stock wording
 # 'your session has expired, please log in again' never appears verbatim.
 assert "please log in again" not in LINE.lower(), "must rewrite, not restate, the notice"
